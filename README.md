@@ -1,0 +1,2 @@
+# ManualEventGenerator
+Debugging event adapter
