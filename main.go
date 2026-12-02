@@ -9,7 +9,8 @@ import (
 const app_name = "Mock event generator"
 
 func main() {
-	var state = ui.AppState{}
+	var state = ui.NewAppState()
+	state.RegisterAvaliableView(ui.NewMainView())
 
 	var win = gui.SimpleWindow(app_name, 800, 600, &state, func(w *gui.Window) {
 		w.SetView(ui.MainView)
