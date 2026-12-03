@@ -4,8 +4,14 @@ import (
 	"log/slog"
 	"strconv"
 
+	"github.com/PhysickStreamElements/ManualEventGenerator/rmq"
 	"github.com/go-gui-org/go-gui/gui"
 )
+
+func RMQ_Abort(err error) {
+	slog.Error("The connection to the RMQ has been aborted",
+		slog.String("error", err.Error()))
+}
 
 func NewRMQManagementPanel() *PanelView {
 	return &PanelView {
@@ -19,7 +25,9 @@ func rmq_config_view(w *gui.Window) gui.View {
 		Sizing:     gui.FillFill,
 		VAlign:     gui.VAlignTop,
 		HAlign:     gui.HAlignCenter,
+		Scrollable: true,
 		ScrollMode: gui.ScrollVerticalOnly,
+		Padding: gui.NewPadding(10, 10, 10, 10),
 
 		Content: []gui.View{
 			gui.Text(gui.TextCfg {
@@ -27,6 +35,46 @@ func rmq_config_view(w *gui.Window) gui.View {
 				Text: "RabbitMQ connection",
 			}),
 			rmq_params_edit(w), 
+			rmq_connect_btn(w),
+		},
+	})
+}
+
+func rmq_connect_btn(w *gui.Window) gui.View {
+	var state = gui.State[AppState](w)
+
+	var title = func() string {
+		switch state.rmq_conn.State {
+		case rmq.CONNECTED:
+			return "Disconnect"
+		case rmq.CONNECTING:
+			return "Connecting..."
+		case rmq.DISCONNECTED:
+			return "Connect"
+		}
+		return "Connect"
+	}
+
+	return gui.Column(gui.ContainerCfg {
+		Sizing: gui.FillFit,
+		VAlign: gui.VAlignTop,
+		HAlign: gui.HAlignCenter,
+
+		Content: []gui.View {
+			gui.Button(gui.ButtonCfg {
+				Label: title(),
+
+				OnClick: func(ec gui.EventCtx) {
+					if state.rmq_conn.State == rmq.DISCONNECTED {
+						var err = state.rmq_conn.Connect(&state.rmq_params)
+						if err != nil {
+							slog.Warn("Failed to connect to rabbitMQ", slog.String("error", err.Error()))
+						}
+					} else {
+						state.rmq_conn.Disconnect()
+					}
+				},
+			}),
 		},
 	})
 }
@@ -38,7 +86,6 @@ func rmq_params_edit(w *gui.Window) gui.View {
 		Sizing: gui.FillFill,
 		VAlign: gui.VAlignTop,
 		HAlign: gui.HAlignCenter,
-		Padding: gui.NewPadding(10, 10, 10, 10),
 
 		Content: []gui.View {
 			gui.Text(gui.TextCfg {

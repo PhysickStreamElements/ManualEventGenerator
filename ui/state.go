@@ -19,17 +19,23 @@ type AppState struct {
 	AvaliableViews []*PanelView
 
 	rmq_params rmq.RMQ_ConnectionParams
+	rmq_conn *rmq.RMQ_Connection
 	test_str string
 }
 
 // Initializes an appstate
 func NewAppState() AppState {
-	return AppState {
+	var state = AppState {
 		IsSidebarToggled: true,
 		AvaliableViews: []*PanelView{},
 		currentViewIdx: 0,
 		rmq_params: rmq.GetDefaultRMQParams(),
+		rmq_conn: rmq.NewRMQConnection(),
 	}
+
+	state.rmq_conn.AbortFunc = RMQ_Abort
+
+	return state
 }
 
 func (self *AppState) getCurrentView() func(*gui.Window) gui.View {
