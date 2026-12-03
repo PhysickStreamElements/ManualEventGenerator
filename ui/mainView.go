@@ -5,11 +5,11 @@ import "github.com/go-gui-org/go-gui/gui"
 func NewMainView() *PanelView {
 	return &PanelView {
 		Name: "Index",
-		View: mainMenuView(),
+		GenFunction: mainMenuView,
 	}
 }
 
-func mainMenuView() gui.View {
+func mainMenuView(_ *gui.Window) gui.View {
 	return gui.Column(gui.ContainerCfg {
 		Sizing: gui.FillFill,
 		VAlign: gui.VAlignTop,

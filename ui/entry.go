@@ -5,48 +5,6 @@ import (
 	"github.com/go-gui-org/go-gui/gui"
 )
 
-type PanelView struct {
-	Name string
-	View gui.View
-}
-
-type AppState struct {
-	IsSidebarToggled bool
-	currentViewIdx int
-
-	AvaliableViews []*PanelView
-}
-
-// Initializes an appstate
-func NewAppState() AppState {
-	return AppState {
-		IsSidebarToggled: true,
-		AvaliableViews: []*PanelView{},
-		currentViewIdx: 0,
-	}
-}
-
-func (self *AppState) getCurrentView() gui.View {
-	if self.currentViewIdx >= len(self.AvaliableViews) {
-		return nil
-	}
-	return self.AvaliableViews[self.currentViewIdx].View
-}
-
-func (self *AppState) RegisterAvaliableView(view *PanelView) {
-	if self == nil {
-		slog.Warn("Failed to register an avaliable view: the app state is nil")
-		return
-	}
-
-	if view == nil {
-		slog.Warn("Failed to register an avaliable view: the new panel view is nil")
-		return
-	}
-
-	self.AvaliableViews = append(self.AvaliableViews, view)
-}
-
 func MainView(w *gui.Window) gui.View {
 	var state = gui.State[AppState](w)
 
@@ -69,7 +27,7 @@ func MainView(w *gui.Window) gui.View {
 				VAlign: gui.VAlignTop,
 
 				Content: []gui.View{
-					state.getCurrentView(),
+					state.getCurrentView()(w),
 				},
 			}),
 		},
