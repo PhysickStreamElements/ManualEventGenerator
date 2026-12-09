@@ -89,6 +89,15 @@ func (self *RMQ_Connection) Disconnect() {
 	close(self.inpChan)
 }
 
+func (self *RMQ_Connection) Send(msg string) error {
+	if self.State != CONNECTED {
+		return fmt.Errorf("The client is disconnected")
+	}
+
+	self.inpChan <- msg
+	return nil
+}
+
 func rmq_worker(
 	ctx context.Context,
 	url string,

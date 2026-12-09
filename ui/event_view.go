@@ -32,7 +32,7 @@ func event_panel_view(w *gui.Window) gui.View {
 				Text: "Event generation",
 			}),
 			event_edit_area(w),
-			// send_button(w),
+			send_button(w),
 		},
 	})
 }
@@ -86,6 +86,7 @@ func event_edit_area(w *gui.Window) gui.View {
 
 			gui.Input(gui.InputCfg {
 				Sizing: gui.FillFit,
+				MaxHeight: 200,
 				MaxLength: 255,
 				Scrollable: true,
 				Mode: gui.InputMultiline,
@@ -111,7 +112,23 @@ func send_button(w *gui.Window) gui.View {
 		Content: []gui.View {
 			gui.Button(gui.ButtonCfg {
 				Disabled: state.rmq_conn.State != rmq.CONNECTED,
+				Label: "Send",
 				OnClick: func(ec gui.EventCtx) {
+					var e_state = gui.State[AppState](ec.Window)
+					var to_send = e_state.edited_event.String()
+
+					if len(to_send) == 0 {
+						slog.Warn("Failed to send the event", 
+							slog.String("error", "failed to mashall"))
+						return
+					}
+					slog.Info("Sending an event",
+						slog.String("message", to_send))
+
+					if err := e_state.rmq_conn.Send(to_send); err != nil {
+						slog.Warn("Failed to send the event", 
+							slog.String("error", err.Error()))
+					}
 				},
 			}),
 		},
