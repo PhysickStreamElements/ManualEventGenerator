@@ -1,7 +1,9 @@
 package ui
 
 import (
+	"fmt"
 	"log/slog"
+	"os"
 	"strconv"
 
 	"github.com/PhysickStreamElements/ManualEventGenerator/rmq"
@@ -35,6 +37,7 @@ func rmq_config_view(w *gui.Window) gui.View {
 				Text: "RabbitMQ connection",
 			}),
 			rmq_params_edit(w), 
+			rmq_settings_save_btn(w),
 			rmq_connect_btn(w),
 		},
 	})
@@ -66,7 +69,7 @@ func rmq_connect_btn(w *gui.Window) gui.View {
 
 				OnClick: func(ec gui.EventCtx) {
 					if state.rmq_conn.State == rmq.DISCONNECTED {
-						var err = state.rmq_conn.Connect(&state.rmq_params)
+						var err = state.rmq_conn.Connect(state.rmq_params)
 						if err != nil {
 							slog.Warn("Failed to connect to rabbitMQ", slog.String("error", err.Error()))
 						}
@@ -74,6 +77,41 @@ func rmq_connect_btn(w *gui.Window) gui.View {
 						state.rmq_conn.Disconnect()
 					}
 				},
+			}),
+		},
+	})
+}
+
+func settings_save(w *gui.Window) {
+	slog.Info("Saving an RMQ settings...")
+	var file, err = os.Create(rmq.CONFIG_FILE_LOCATION)
+	if err != nil { 
+		slog.Error("Failed to create or open the rmq settings file",
+			slog.String("error", err.Error()))
+		return 
+	}
+	defer file.Close()
+
+	var state = gui.State[AppState](w)
+	var parsed = state.rmq_params.String()
+
+	_, err = fmt.Fprint(file, parsed)
+	if err != nil { 
+		slog.Error("Failed to write the rmq settings to the file",
+			slog.String("error", err.Error()))
+	}
+}
+
+func rmq_settings_save_btn(w *gui.Window) gui.View {
+	return gui.Row(gui.ContainerCfg{
+		Sizing: gui.FillFill,
+		VAlign: gui.VAlignTop,
+		HAlign: gui.HAlignCenter,
+
+		Content: []gui.View {
+			gui.Button(gui.ButtonCfg{
+				Label: "Save settings",
+				OnClick: func(ec gui.EventCtx) { settings_save(w) },
 			}),
 		},
 	})

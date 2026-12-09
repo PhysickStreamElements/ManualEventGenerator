@@ -1,0 +1,7 @@
+{
+	"username": "dev",
+	"password": "dev",
+	"queuename": "events",
+	"address": "localhost",
+	"port": 5672
+}

@@ -18,7 +18,7 @@ type AppState struct {
 
 	AvaliableViews []*PanelView
 
-	rmq_params rmq.RMQ_ConnectionParams
+	rmq_params *rmq.RMQ_ConnectionParams
 	rmq_conn *rmq.RMQ_Connection
 	test_str string
 }
@@ -29,7 +29,7 @@ func NewAppState() AppState {
 		IsSidebarToggled: true,
 		AvaliableViews: []*PanelView{},
 		currentViewIdx: 0,
-		rmq_params: rmq.GetDefaultRMQParams(),
+		rmq_params: rmq.GetRMQParams(),
 		rmq_conn: rmq.NewRMQConnection(),
 	}
 
