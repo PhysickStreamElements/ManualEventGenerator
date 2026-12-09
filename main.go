@@ -12,6 +12,7 @@ func main() {
 	var state = ui.NewAppState()
 	state.RegisterAvaliableView(ui.NewMainView())
 	state.RegisterAvaliableView(ui.NewRMQManagementPanel())
+	state.RegisterAvaliableView(ui.NewEventPanel())
 
 	var win = gui.SimpleWindow(app_name, 800, 600, &state, func(w *gui.Window) {
 		w.SetView(ui.MainView)

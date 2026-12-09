@@ -3,6 +3,7 @@ package ui
 import (
 	"log/slog"
 
+	"github.com/PhysickStreamElements/ManualEventGenerator/events"
 	"github.com/PhysickStreamElements/ManualEventGenerator/rmq"
 	"github.com/go-gui-org/go-gui/gui"
 )
@@ -20,7 +21,7 @@ type AppState struct {
 
 	rmq_params *rmq.RMQ_ConnectionParams
 	rmq_conn *rmq.RMQ_Connection
-	test_str string
+	edited_event *events.Event
 }
 
 // Initializes an appstate
@@ -31,6 +32,7 @@ func NewAppState() AppState {
 		currentViewIdx: 0,
 		rmq_params: rmq.GetRMQParams(),
 		rmq_conn: rmq.NewRMQConnection(),
+		edited_event: &events.Event{},
 	}
 
 	state.rmq_conn.AbortFunc = RMQ_Abort
